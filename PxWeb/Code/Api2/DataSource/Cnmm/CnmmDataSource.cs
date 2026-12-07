@@ -84,10 +84,13 @@ namespace PxWeb.Code.Api2.DataSource.Cnmm
 
             TableLink? tblFix = null;
 
+            var database = PCAxis.Sql.DbConfig.SqlDbConfigsStatic.DataBases[cnmmOptions.DatabaseID];
+            PostgresDatamodelMenu.UseIfPostgres(database.GetDataProvider());
+
             //Create database object to return
             DatamodelMenu retMenu = ConfigDatamodelMenu.Create(
                     language,
-                    PCAxis.Sql.DbConfig.SqlDbConfigsStatic.DataBases[cnmmOptions.DatabaseID],
+                    database,
                     m =>
                     {
                         m.NumberOfLevels = numberOfLevels;
