@@ -1,9 +1,11 @@
-# PineGrove's build of this fork: an image per push to the pinegrove branch, at
-# ghcr.io/<owner>/<repo>:<sha> and :latest. Deployments use the sha, which never changes.
+# PineGrove's build of this fork. A push to the pinegrove branch only checks that the image builds.
+# A tag named pinegrove-<version>, such as pinegrove-2026.12.1, also publishes it, as
+# ghcr.io/<owner>/<repo>:<tag> and :<commit>. There is no latest. Never move or reuse a tag.
 #
-# Branches: feature/* and fix/* are the upstream PRs and stay free of anything PineGrove-specific.
-# pinegrove is all of them merged, plus this workflow, nuget.config and pinegrove/, which builds the
-# packages that are not released yet. After changing a branch, merge it into pinegrove.
+# Branches: the upstream branch (main) matches upstream. feature/* and fix/* are the upstream PRs and
+# stay free of anything PineGrove-specific. pinegrove is upstream plus those branches, plus this
+# workflow, nuget.config and pinegrove/, which builds the packages that are not released yet.
+# Merge into pinegrove, never out of it.
 
 name: PineGrove image
 
@@ -11,6 +13,8 @@ on:
   push:
     branches:
       - pinegrove
+    tags:
+      - "pinegrove-*"
 
 env:
   REGISTRY: ghcr.io
@@ -50,6 +54,7 @@ jobs:
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Log into registry ${{ env.REGISTRY }}
+        if: startsWith(github.ref, 'refs/tags/pinegrove-')
         uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
         with:
           registry: ${{ env.REGISTRY }}
@@ -61,12 +66,12 @@ jobs:
         id: image
         run: echo "name=${REGISTRY}/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
 
-      - name: Build and push Docker image
+      - name: Build the Docker image, and publish it for a tag
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           platforms: linux/amd64,linux/arm64
-          push: true
+          push: ${{ startsWith(github.ref, 'refs/tags/pinegrove-') }}
           tags: |
-            ${{ steps.image.outputs.name }}:latest
+            ${{ steps.image.outputs.name }}:${{ github.ref_name }}
             ${{ steps.image.outputs.name }}:${{ github.sha }}
