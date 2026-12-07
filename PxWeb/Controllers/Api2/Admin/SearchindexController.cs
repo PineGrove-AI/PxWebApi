@@ -93,6 +93,7 @@ namespace PxWeb.Controllers.Api2.Admin
                             return;
                         }
 
+                        ClearCacheBeforeIndexing();
                         Indexer indexer = new Indexer(_dataSource, _backend, _logger);
                         await Task.Run(() => indexer.IndexDatabase(languages), token);
                         _pxCache.Clear();
@@ -162,8 +163,19 @@ namespace PxWeb.Controllers.Api2.Admin
                 return;
             }
 
+            ClearCacheBeforeIndexing();
             Indexer indexer = new Indexer(_dataSource, _backend, _logger);
             await Task.Run(() => indexer.UpdateTableEntries(tableList, languages, updateBreadcrumbInfo), token);
+        }
+
+        /// <summary>
+        /// The indexer looks up tables in cached lists, which may be older than the latest tables.
+        /// The cache is cleared after indexing too, since responses cached meanwhile use the old index.
+        /// </summary>
+        private void ClearCacheBeforeIndexing()
+        {
+            _pxCache.Clear();
+            _logger.LogCacheCleared();
         }
 
         [HttpGet]
