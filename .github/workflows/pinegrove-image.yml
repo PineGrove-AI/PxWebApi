@@ -1,6 +1,7 @@
 # PineGrove's build of this fork. A push to the pinegrove branch only checks that the image builds.
-# A tag named pinegrove-<version>, such as pinegrove-2026.12.1, also publishes it, as
-# ghcr.io/<owner>/<repo>:<tag> and :<commit>. There is no latest. Never move or reuse a tag.
+# A tag pinegrove-<upstream release>.<n> also publishes it, as ghcr.io/<owner>/<repo>:<tag> and :<commit>.
+# <upstream release> is the newest upstream release in the branch, and <n> counts our releases on top of it,
+# from 1: pinegrove-2.8.0.1, pinegrove-2.8.0.2, and so on. There is no latest. Never move or reuse a tag.
 #
 # Branches: the upstream branch (main) matches upstream. feature/* and fix/* are the upstream PRs and
 # stay free of anything PineGrove-specific. pinegrove is upstream plus those branches, plus this
@@ -27,6 +28,12 @@ jobs:
       packages: write
 
     steps:
+      - name: Check the tag
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^pinegrove-[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] ||
+            { echo "Not pinegrove-<upstream release>.<n>: $GITHUB_REF_NAME" >&2; exit 1; }
+
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
