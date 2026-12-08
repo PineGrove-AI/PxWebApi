@@ -42,8 +42,8 @@ jobs:
         with:
           global-json-file: ./global.json
 
-      - name: Build the unreleased packages
-        run: pinegrove/build-packages.sh
+      - name: Download the unreleased packages
+        run: pinegrove/download-packages.sh
 
       - name: Test
         run: |
